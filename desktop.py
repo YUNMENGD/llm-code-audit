@@ -169,7 +169,47 @@ def main() -> None:
         import webview
         webview.create_window("基于大语言模型的代码审计系统", url,
                               width=1200, height=800, min_size=(900, 600))
-        webview.start()
+        # 独立 WebView2 缓存目录 + 私有模式：不读写全局共享 UserData，
+        # 避免共享缓存损坏或被其他进程占用时窗口白屏
+        cache = ROOT / "data" / "webview-cache"
+        cache.mkdir(parents=True, exist_ok=True)
+        # 注册表登记的 WebView2 版本可能已被清理工具删除（登记 158 实存 136），
+        # 按注册表找运行时就会初始化失败白屏；这里显式指向磁盘上完整存在的版本
+        if not webview.settings.get("WEBVIEW2_RUNTIME_PATH"):
+            _pf = [os.environ.get("ProgramFiles(x86)", ""),
+                   os.environ.get("ProgramFiles", ""),
+                   r"C:\Program Files (x86)", r"C:\Program Files"]
+            _seen = set()
+            _bases = []
+            for _p in _pf:
+                if _p and _p not in _seen:
+                    _seen.add(_p)
+                    _bases.append(os.path.join(_p, "Microsoft", "EdgeWebView", "Application"))
+            for _base in _bases:
+                if not os.path.isdir(_base):
+                    continue
+                _vers = sorted((d for d in os.listdir(_base)
+                                if d[:1].isdigit()
+                                and os.path.isfile(os.path.join(_base, d, "icudtl.dat"))),
+                               key=lambda v: [int(x) for x in v.split(".")], reverse=True)
+                if _vers:
+                    webview.settings["WEBVIEW2_RUNTIME_PATH"] = os.path.join(_base, _vers[0])
+                    print("WebView2 runtime:", webview.settings["WEBVIEW2_RUNTIME_PATH"])
+                    break
+        dbg = os.environ.get("CODEAUDIT_WEBVIEW_DEBUG")
+        if dbg:
+            webview.settings["REMOTE_DEBUGGING_PORT"] = int(dbg)
+        if os.environ.get("CODEAUDIT_WEBVIEW_NO_GPU"):
+            # 部分显卡驱动下 WebView2 GPU 合成白屏，可退软件渲染
+            from webview.platforms import edgechromium as _ec
+            _orig = _ec.EdgeChrome.__init__
+
+            def _patched(self, form, window, cache_dir):
+                _orig(self, form, window, cache_dir)
+                self.webview.CreationProperties.AdditionalBrowserArguments += \
+                    " --disable-gpu --disable-gpu-compositing"
+            _ec.EdgeChrome.__init__ = _patched
+        webview.start(private_mode=True, storage_path=str(cache))
     except Exception:                             # noqa: BLE001
         print(f"pywebview 不可用，已退化为浏览器模式：{url}")
         webbrowser.open(url)
