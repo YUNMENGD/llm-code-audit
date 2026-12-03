@@ -1,5 +1,5 @@
 name: code-audit gate
-# 明查秋毫代码审计 CI 门禁模板
+# 代码审计 CI 门禁模板
 # 用法：复制到目标仓库 .github/workflows/，按需改 fail-on / depth / 触发分支。
 # 退出码：存在 ≥fail-on 严重度的问题 → 红灯。默认 medium。
 # 静态模式零密钥零成本；需 AI 深度审计时把 codeaudit-secret 配进仓库 Secrets

@@ -39,7 +39,7 @@ from codeaudit import rules as RL
 from codeaudit import settings as ST
 from codeaudit.audit import audit_path
 from codeaudit.llm import LLMClient
-from codeaudit.paths import WEB_DIR
+from codeaudit.paths import ROOT, WEB_DIR
 from codeaudit.retriever import load_knowledge
 
 BASE = WEB_DIR
@@ -286,10 +286,11 @@ def cancel_job(job_id: str) -> dict:
 @app.get("/api/demo-target")
 def demo_target() -> dict:
     """内置示例目录（一键体验用）：随包分发，静态检查免密钥即可出结果。"""
-    p = (WEB_DIR.parent / "examples").resolve()
-    if not p.exists():
-        raise HTTPException(404, "未找到内置示例目录")
-    return {"path": str(p)}
+    for base in (WEB_DIR.parent, ROOT):
+        p = (base / "examples").resolve()
+        if p.is_dir():
+            return {"path": str(p)}
+    raise HTTPException(404, "未找到内置示例目录（绿色包需包含 examples 文件夹）")
 
 
 @app.get("/api/pick")

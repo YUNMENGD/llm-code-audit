@@ -19,7 +19,7 @@ def _as_dict(rep) -> dict:
     return json.loads(rep.to_json())
 
 
-def to_sarif(rep, root=None, tool_name="明查秋毫 codeaudit",
+def to_sarif(rep, root=None, tool_name="基于大语言模型的代码审计系统",
              version="1.0.0") -> dict:
     doc = _as_dict(rep)
     issues = doc.get("issues", [])

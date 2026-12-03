@@ -12,7 +12,7 @@ import stat
 from pathlib import Path
 
 TEMPLATE = """#!/bin/sh
-# 明查秋毫 pre-commit 钩子：提交前只审本次变更文件，达到阈值即拦截提交。
+# 代码审计 pre-commit 钩子：提交前只审本次变更文件，达到阈值即拦截提交。
 # 临时跳过：SKIP_CODEAUDIT=1 git commit ...
 if [ "$SKIP_CODEAUDIT" = "1" ]; then
   exit 0

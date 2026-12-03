@@ -167,7 +167,7 @@ def main() -> None:
 
     try:
         import webview
-        webview.create_window("大模型代码审计系统", url,
+        webview.create_window("基于大语言模型的代码审计系统", url,
                               width=1200, height=800, min_size=(900, 600))
         webview.start()
     except Exception:                             # noqa: BLE001

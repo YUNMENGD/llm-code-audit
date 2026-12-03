@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 NAME = "CodeAudit"
 OUT = ROOT / "dist" / NAME
 
-DATA_DIRS = ["knowledge", "prompts", "web"]
+DATA_DIRS = ["knowledge", "prompts", "web", "examples"]
 DATA_FILES = [".env.example"]
 
 
@@ -66,10 +66,10 @@ def main() -> None:
 
     # 3) 团队使用说明
     (OUT / "使用说明.txt").write_text(
-        "明查秋毫 · 大模型代码审计系统 · 绿色版 v2\r\n"
+        "基于大语言模型的代码审计系统 · 绿色版\r\n"
         "==========================================\r\n\r\n"
         "1. 双击 CodeAudit.exe 打开窗口（首次启动约需几秒）\r\n"
-        "2. 六个页签：审计 / 历史 / 知识库 / 规则库 / 设置 / MCP\r\n"
+        "2. 八个页签：审计 / 历史 / 知识库 / 规则库 / 选项 / 飞轮 / 设置 / MCP\r\n"
         "3. 静态检查免密钥、免费、秒级出报告；支持增量审计、任务取消、\r\n"
         "   报告导出 HTML/MD/JSON，完成任务自动存入历史（保留 50 次）\r\n"
         "4. AI 深度审计：在「设置」页在线填模型密钥/端点即可（保存到本文件夹\r\n"
@@ -84,7 +84,7 @@ def main() -> None:
         "9. 出问题先跑：CodeAudit.exe --selftest，看 selftest_result.txt\r\n\r\n"
         "若 Windows 弹「未知发布者」：更多选择 → 仍要运行（团队绿色版未做代码签名）\r\n\r\n"
         "⚠ 分发提醒：若本文件夹已放 .env（含密钥），拷给别人前必须删掉 .env，\r\n"
-        "   或只拷 exe + _internal + knowledge + prompts + web，让对方各自建 .env\r\n",
+        "   或只拷 exe + _internal + knowledge + prompts + web + examples，让对方各自建 .env\r\n",
         encoding="utf-8")
 
     size_mb = sum(f.stat().st_size for f in OUT.rglob("*")) / 1e6
